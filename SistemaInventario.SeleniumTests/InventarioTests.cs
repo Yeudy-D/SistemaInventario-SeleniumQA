@@ -374,7 +374,6 @@ public class InventarioTests
         })!;
         btnEliminar.Click();
 
-        // Si el navegador abre un confirm/alert nativo, lo aceptamos para no bloquear el hilo
         try
         {
             var alertaNavegador = _driver.SwitchTo().Alert();
@@ -382,10 +381,9 @@ public class InventarioTests
         }
         catch (NoAlertPresentException)
         {
-            // No hubo alert nativo, continuamos
+          
         }
 
-        // Verificamos que se haya rechazado la acción (vuelve a login o mantiene los productos sin borrar)
         _wait.Until(d =>
         {
             var loginVisible = d.FindElements(By.Id("vista-login")).Any(el => el.Displayed);

@@ -40,7 +40,7 @@ app.MapPost("/api/login", (LoginRequest req) =>
     return Results.Json(new { mensaje = "Usuario o contraseña incorrectos." }, statusCode: 401);
 });
 
-// Listar y Buscar (Read)
+// Listar y Buscar
 app.MapGet("/api/productos", (HttpRequest req, string? q) =>
 {
     if (!EsAutorizado(req)) return Results.Unauthorized();
@@ -55,7 +55,7 @@ app.MapGet("/api/productos", (HttpRequest req, string? q) =>
     return Results.Ok(lista);
 });
 
-// Crear (Create)
+// Crear
 app.MapPost("/api/productos", (HttpRequest req, ProductoDto dto) =>
 {
     if (!EsAutorizado(req)) return Results.Unauthorized();
@@ -70,7 +70,7 @@ app.MapPost("/api/productos", (HttpRequest req, ProductoDto dto) =>
     return Results.Created($"/api/productos/{id}", nuevo);
 });
 
-// Actualizar (Update)
+// Actualizar
 app.MapPut("/api/productos/{id:int}", (HttpRequest req, int id, ProductoDto dto) =>
 {
     if (!EsAutorizado(req)) return Results.Unauthorized();
@@ -87,7 +87,7 @@ app.MapPut("/api/productos/{id:int}", (HttpRequest req, int id, ProductoDto dto)
     return Results.Ok(actualizado);
 });
 
-// Eliminar (Delete)
+// Eliminar
 app.MapDelete("/api/productos/{id:int}", (HttpRequest req, int id) =>
 {
     if (!EsAutorizado(req)) return Results.Unauthorized();
