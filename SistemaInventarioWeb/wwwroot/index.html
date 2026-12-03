@@ -1,0 +1,403 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario - QA Selenium</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f0f2f5;
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: #1e3a8a;
+            color: white;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .navbar h1 {
+                margin: 0;
+                font-size: 1.2rem;
+            }
+
+        .container {
+            max-width: 1050px;
+            margin: 28px auto;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .login-box {
+            max-width: 420px;
+            margin: 70px auto;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #d97706;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        .alert {
+            padding: 11px 14px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 11px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .actions-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>Gestión de Inventario Empresarial</h1>
+        <div id="user-panel" class="hidden">
+            <span id="lbl-usuario" style="margin-right: 12px;"></span>
+            <button id="btn-logout" class="btn btn-danger" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </div>
+
+    <!-- VISTA LOGIN -->
+    <div id="vista-login" class="container login-box">
+        <div class="card">
+            <h2 style="margin-top:0;">Iniciar Sesión</h2>
+            <div id="login-alert" class="alert alert-error"></div>
+            <div class="form-group">
+                <label for="txt-usuario">Usuario</label>
+                <input type="text" id="txt-usuario" placeholder="Ej: admin">
+            </div>
+            <div class="form-group">
+                <label for="txt-clave">Contraseña</label>
+                <input type="password" id="txt-clave" placeholder="••••••••">
+            </div>
+            <button id="btn-login" class="btn btn-primary" style="width:100%;" onclick="iniciarSesion()">Entrar al Sistema</button>
+        </div>
+    </div>
+
+    <!-- VISTA DASHBOARD CRUD -->
+    <div id="vista-crud" class="container hidden">
+        <div class="card">
+            <h3 id="titulo-form" style="margin-top:0;">Registrar Nuevo Producto</h3>
+            <div id="crud-alert" class="alert"></div>
+            <input type="hidden" id="txt-id">
+            <div class="grid-form">
+                <div>
+                    <label for="txt-nombre">Nombre (3-40 chars)</label>
+                    <input type="text" id="txt-nombre" placeholder="Nombre del producto">
+                </div>
+                <div>
+                    <label for="cmb-categoria">Categoría</label>
+                    <select id="cmb-categoria">
+                        <option value="">-- Seleccione --</option>
+                        <option value="Tecnología">Tecnología</option>
+                        <option value="Periféricos">Periféricos</option>
+                        <option value="Accesorios">Accesorios</option>
+                        <option value="Redes">Redes</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="txt-precio">Precio (RD$)</label>
+                    <input type="number" id="txt-precio" step="0.01" placeholder="0.00">
+                </div>
+                <div>
+                    <label for="txt-stock">Stock</label>
+                    <input type="number" id="txt-stock" placeholder="0">
+                </div>
+            </div>
+            <div class="actions-bar">
+                <button id="btn-guardar" class="btn btn-success" onclick="guardarProducto()">Guardar Producto</button>
+                <button id="btn-cancelar" class="btn btn-secondary" onclick="limpiarFormulario()">Limpiar</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <h3 style="margin:0;">Listado de Productos</h3>
+                <div style="display:flex; gap:8px; width:340px;">
+                    <input type="text" id="txt-buscar" placeholder="Buscar por nombre o categoría...">
+                    <button id="btn-buscar" class="btn btn-primary" onclick="cargarProductos()">Buscar</button>
+                </div>
+            </div>
+
+            <table id="tabla-productos">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Precio (RD$)</th>
+                        <th>Stock</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-productos"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+    function mostrarAlerta(elementoId, mensaje, esError = true) {
+        const el = document.getElementById(elementoId);
+        el.textContent = mensaje;
+        el.className = 'alert ' + (esError ? 'alert-error' : 'alert-success');
+        el.style.display = 'block';
+    }
+
+    function ocultarAlertas() {
+        document.getElementById('login-alert').style.display = 'none';
+        document.getElementById('crud-alert').style.display = 'none';
+    }
+
+    async function iniciarSesion() {
+        ocultarAlertas();
+        const usuario = document.getElementById('txt-usuario').value;
+        const clave = document.getElementById('txt-clave').value;
+
+        const resp = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usuario, clave })
+        });
+        const data = await resp.json();
+
+        if (!resp.ok) {
+            mostrarAlerta('login-alert', data.mensaje || 'Error al iniciar sesión', true);
+            return;
+        }
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('usuario', data.usuario);
+        verificarSesion();
+    }
+
+    function cerrarSesion() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        verificarSesion();
+    }
+
+    function verificarSesion() {
+        const token = localStorage.getItem('token');
+        if (token) {
+            document.getElementById('vista-login').classList.add('hidden');
+            document.getElementById('vista-crud').classList.remove('hidden');
+            document.getElementById('user-panel').classList.remove('hidden');
+            document.getElementById('lbl-usuario').textContent = localStorage.getItem('usuario');
+            cargarProductos();
+        } else {
+            document.getElementById('vista-login').classList.remove('hidden');
+            document.getElementById('vista-crud').classList.add('hidden');
+            document.getElementById('user-panel').classList.add('hidden');
+        }
+    }
+
+    async function cargarProductos() {
+        const q = document.getElementById('txt-buscar').value;
+        const resp = await fetch('/api/productos?q=' + encodeURIComponent(q), {
+            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+        });
+        if (resp.status === 401) { cerrarSesion(); return; }
+
+        const lista = await resp.json();
+        const tbody = document.getElementById('tbody-productos');
+        tbody.innerHTML = '';
+
+        lista.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${p.id}</td>
+                <td>${p.nombre}</td>
+                <td>${p.categoria}</td>
+                <td>${Number(p.precio).toFixed(2)}</td>
+                <td>${p.stock}</td>
+                <td>
+                    <button id="btn-editar-${p.id}" class="btn btn-warning" onclick='editarProducto(${JSON.stringify(p)})'>Editar</button>
+                    <button id="btn-eliminar-${p.id}" class="btn btn-danger" onclick="eliminarProducto(${p.id})">Eliminar</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function guardarProducto() {
+        ocultarAlertas();
+        const id = document.getElementById('txt-id').value;
+        const payload = {
+            nombre: document.getElementById('txt-nombre').value,
+            categoria: document.getElementById('cmb-categoria').value,
+            precio: parseFloat(document.getElementById('txt-precio').value || '0'),
+            stock: parseInt(document.getElementById('txt-stock').value || '-1')
+        };
+
+        const url = id ? `/api/productos/${id}` : '/api/productos';
+        const method = id ? 'PUT' : 'POST';
+
+        const resp = await fetch(url, {
+            method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+
+        if (!resp.ok) {
+            mostrarAlerta('crud-alert', data.mensaje || 'Error al guardar', true);
+            return;
+        }
+
+        mostrarAlerta('crud-alert', id ? 'Producto actualizado correctamente.' : 'Producto registrado correctamente.', false);
+        limpiarFormulario();
+        cargarProductos();
+    }
+
+    function editarProducto(p) {
+        ocultarAlertas();
+        document.getElementById('titulo-form').textContent = 'Editar Producto #' + p.id;
+        document.getElementById('txt-id').value = p.id;
+        document.getElementById('txt-nombre').value = p.nombre;
+        document.getElementById('cmb-categoria').value = p.categoria;
+        document.getElementById('txt-precio').value = p.precio;
+        document.getElementById('txt-stock').value = p.stock;
+    }
+
+    async function eliminarProducto(id) {
+        ocultarAlertas();
+        const resp = await fetch(`/api/productos/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+        });
+        const data = await resp.json();
+
+        if (!resp.ok) {
+            mostrarAlerta('crud-alert', data.mensaje || 'Error al eliminar', true);
+            return;
+        }
+
+        mostrarAlerta('crud-alert', data.mensaje, false);
+        cargarProductos();
+    }
+
+    function limpiarFormulario() {
+        document.getElementById('titulo-form').textContent = 'Registrar Nuevo Producto';
+        document.getElementById('txt-id').value = '';
+        document.getElementById('txt-nombre').value = '';
+        document.getElementById('cmb-categoria').value = '';
+        document.getElementById('txt-precio').value = '';
+        document.getElementById('txt-stock').value = '';
+    }
+
+    verificarSesion();
+    </script>
+</body>
+</html>

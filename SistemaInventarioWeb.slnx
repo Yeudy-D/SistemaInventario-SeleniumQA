@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SistemaInventario.SeleniumTests/SistemaInventario.SeleniumTests.csproj" />
+  <Project Path="SistemaInventarioWeb/SistemaInventarioWeb.csproj" />
+</Solution>
